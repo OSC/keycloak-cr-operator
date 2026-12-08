@@ -422,6 +422,17 @@ spec:
               adminUrl:
                 description: AdminURL is the URL for the admin console
                 type: string
+              attributes:
+                additionalProperties:
+                  type: string
+                description: Attributes are arbitrary key-value pairs passed directly
+                  to Keycloak's client attributes.
+                type: object
+                x-kubernetes-validations:
+                - message: use spec.accessTokenLifespan instead of attributes['access.token.lifespan']
+                  rule: '!(''access.token.lifespan'' in self)'
+                - message: use spec.loginTheme instead of attributes['login_theme']
+                  rule: '!(''login_theme'' in self)'
               authorizationServicesEnabled:
                 default: false
                 description: AuthorizationServicesEnabled indicates if authorization

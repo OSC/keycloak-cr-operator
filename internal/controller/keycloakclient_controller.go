@@ -295,6 +295,9 @@ func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, key
 		create = true
 	}
 	gocloakClient, err := keycloakClient.GetClient(r.Config, client)
+	if err != nil {
+		return err
+	}
 	if secret != "" {
 		gocloakClient.Secret = &secret
 	}

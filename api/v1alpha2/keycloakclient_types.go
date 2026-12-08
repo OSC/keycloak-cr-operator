@@ -46,7 +46,7 @@ type KeycloakClientSpec struct {
 	// +optional
 	// +kubebuilder:validation:XValidation:rule="!('access.token.lifespan' in self)",message="use spec.accessTokenLifespan instead of attributes['access.token.lifespan']"
 	// +kubebuilder:validation:XValidation:rule="!('login_theme' in self)",message="use spec.loginTheme instead of attributes['login_theme']"
-	Attributes map[string]string `json:"attributes,omitempty"`
+	Attributes *map[string]string `json:"attributes,omitempty"`
 
 	// AuthenticationFlowBindingOverrides is the map of authentication flow binding overrides
 	// TODO: Implement if needed
@@ -360,11 +360,14 @@ func (k *KeycloakClient) GetClient(config *models.KeycloakConfig, client *gocloa
 	if client.Attributes != nil {
 		attributes = *client.Attributes
 	}
+	if k.Spec.Attributes != nil {
+		maps.Copy(attributes, *k.Spec.Attributes)
+	}
 	if k.Spec.LoginTheme != nil && *k.Spec.LoginTheme != "" {
 		attributes["login_theme"] = *k.Spec.LoginTheme
 	}
 	if k.Spec.AccessTokenLifespan != nil && k.Spec.AccessTokenLifespan.Duration > 0 {
-		seconds := int64(k.Spec.AccessTokenLifespan.Duration.Seconds())
+		seconds := int64(k.Spec.AccessTokenLifespan.Seconds())
 		attributes["access.token.lifespan"] = strconv.FormatInt(seconds, 10)
 	}
 	if len(attributes) > 0 {
