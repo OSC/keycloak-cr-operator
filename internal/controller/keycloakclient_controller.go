@@ -141,7 +141,6 @@ func (r *KeycloakClientReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 
 	// Get the gocloak Client struct based on KeycloakClient spec
 	log.V(1).Info("Get gocloak Client")
-	gocloakClient, err := keycloakClient.GetClient(r.Config)
 	if err != nil {
 		log.Error(err, "Failed to get gocloak client")
 		_ = r.setStatus(ctx, keycloakClient, metav1.Condition{
@@ -154,10 +153,11 @@ func (r *KeycloakClientReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	}
 
 	// Get the ClientSecret from clientSecretRef, if set
+	var secret string
 	if keycloakClient.Spec.Secret == nil {
 		log.V(1).Info("Secret not defined")
 	} else if shouldLookupSecret(keycloakClient) {
-		secret, err := r.getSecret(ctx, keycloakClient)
+		secret, err = r.getSecret(ctx, keycloakClient)
 		if err != nil {
 			_ = r.setStatus(ctx, keycloakClient, metav1.Condition{
 				Type:    typeAvailableKeycloakClient,
@@ -171,11 +171,10 @@ func (r *KeycloakClientReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 				keycloakClient.Name, keycloakClient.Namespace, err)
 			return ctrl.Result{}, err
 		}
-		gocloakClient.Secret = &secret
 	}
 
 	// Check if the client exists in Keycloak and create/update if needed
-	err = r.ensureKeycloakClient(ctx, keycloakClient, gocloakClient)
+	err = r.ensureKeycloakClient(ctx, keycloakClient, secret)
 	if err != nil {
 		log.Error(err, "Failed to ensure Keycloak client")
 		return ctrl.Result{}, err
@@ -183,7 +182,7 @@ func (r *KeycloakClientReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 
 	// Handle the secret creation/update if needed
 	if shouldCreateSecret(keycloakClient) {
-		err = r.handleSecret(ctx, keycloakClient, gocloakClient)
+		err = r.handleSecret(ctx, keycloakClient, secret)
 		if err != nil {
 			log.Error(err, "Failed to handle secret")
 			_ = r.setStatus(ctx, keycloakClient, metav1.Condition{
@@ -269,17 +268,17 @@ func (r *KeycloakClientReconciler) setStatus(ctx context.Context, keycloakClient
 }
 
 // ensureKeycloakClient checks if the client exists in Keycloak and creates/updates it if needed
-func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, gocloakClient *gocloak.Client) error {
+func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, secret string) error {
 	log := logf.FromContext(ctx)
 
-	log.V(1).Info("Ensure Keycloak Client", "namespace", keycloakClient.Namespace, "name", keycloakClient.Name, "clientID", *gocloakClient.ClientID, "realm", *keycloakClient.Spec.Realm)
+	log.V(1).Info("Ensure Keycloak Client", "namespace", keycloakClient.Namespace, "name", keycloakClient.Name, "clientID", keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 
 	if *keycloakClient.Spec.Realm == "" {
 		return fmt.Errorf("realm is not defined for KeycloakClient %s", keycloakClient.Name)
 	}
 
 	// Get an access token first
-	log.V(1).Info("Keycloak Login", "clientID", *gocloakClient.ClientID, "realm", *keycloakClient.Spec.Realm,
+	log.V(1).Info("Keycloak Login", "clientID", keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm,
 		"admin-realm", r.Config.AdminRealm, "admin-username", r.Config.AdminUsername)
 	err := KeycloakLogin(ctx, r.Server, r.Config)
 	if err != nil {
@@ -290,8 +289,17 @@ func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, key
 	if err != nil {
 		return err
 	}
-	var id string
+	var create bool
 	if client == nil {
+		client = &gocloak.Client{}
+		create = true
+	}
+	gocloakClient, err := keycloakClient.GetClient(r.Config, client)
+	if secret != "" {
+		gocloakClient.Secret = &secret
+	}
+	var id string
+	if create {
 		log.Info("Keycloak client not found, creating new one", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 		id, err = r.Server.CreateClient(ctx, Token.AccessToken, *keycloakClient.Spec.Realm, *gocloakClient)
 		if err != nil {

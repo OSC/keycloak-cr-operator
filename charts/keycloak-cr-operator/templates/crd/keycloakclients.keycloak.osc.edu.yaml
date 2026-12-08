@@ -412,6 +412,13 @@ spec:
           spec:
             description: spec defines the desired state of KeycloakClient
             properties:
+              accessTokenLifespan:
+                description: Access token lifespan
+                format: duration
+                type: string
+                x-kubernetes-validations:
+                - message: must be at least 5m
+                  rule: self >= duration('5m')
               adminUrl:
                 description: AdminURL is the URL for the admin console
                 type: string
