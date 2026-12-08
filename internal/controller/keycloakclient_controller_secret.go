@@ -129,6 +129,9 @@ func (r *KeycloakClientReconciler) handleSecret(ctx context.Context, keycloakCli
 		log.Error(err, "Unable to get Keycloak Client", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 		return err
 	}
+	if clientSecret == "" && client.Secret != nil {
+		clientSecret = *client.Secret
+	}
 	keyPrefix := keycloakClient.SecretKeyPrefix()
 
 	// Get the secret using the GetSecret method from the KeycloakClient
