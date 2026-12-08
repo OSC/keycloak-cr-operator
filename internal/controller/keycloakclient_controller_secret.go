@@ -31,8 +31,6 @@ import (
 	"k8s.io/client-go/util/retry"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-
-	"github.com/Nerzal/gocloak/v13"
 )
 
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;list;watch;create;update;patch;delete
@@ -118,7 +116,7 @@ func (r *KeycloakClientReconciler) getSecret(ctx context.Context, keycloakClient
 }
 
 // handleSecret creates or updates the corev1.Secret resource for the KeycloakClient
-func (r *KeycloakClientReconciler) handleSecret(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, gocloakClient *gocloak.Client) error {
+func (r *KeycloakClientReconciler) handleSecret(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, clientSecret string) error {
 	log := logf.FromContext(ctx)
 	log.V(1).Info("Get Keycloak Client", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 	client, err := GetKeycloakClient(ctx, r.Server, keycloakClient)
@@ -131,11 +129,13 @@ func (r *KeycloakClientReconciler) handleSecret(ctx context.Context, keycloakCli
 		log.Error(err, "Unable to get Keycloak Client", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 		return err
 	}
+	if clientSecret == "" && client.Secret != nil {
+		clientSecret = *client.Secret
+	}
 	keyPrefix := keycloakClient.SecretKeyPrefix()
-	gocloakClient.Secret = client.Secret
 
 	// Get the secret using the GetSecret method from the KeycloakClient
-	secret, err := keycloakClient.GetSecret(r.Config, *gocloakClient.Secret)
+	secret, err := keycloakClient.GetSecret(r.Config, clientSecret)
 	if err != nil {
 		log.Error(err, "Failed to generate Secret")
 		return err

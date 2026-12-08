@@ -6,6 +6,7 @@ package v1alpha2
 
 import (
 	"github.com/OSC/keycloak-cr-operator/api/common"
+	"k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
@@ -181,6 +182,17 @@ func (in *KeycloakClientSpec) DeepCopyInto(out *KeycloakClientSpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.Attributes != nil {
+		in, out := &in.Attributes, &out.Attributes
+		*out = new(map[string]string)
+		if **in != nil {
+			in, out := *in, *out
+			*out = make(map[string]string, len(*in))
+			for key, val := range *in {
+				(*out)[key] = val
+			}
+		}
+	}
 	if in.AuthorizationServicesEnabled != nil {
 		in, out := &in.AuthorizationServicesEnabled, &out.AuthorizationServicesEnabled
 		*out = new(bool)
@@ -355,6 +367,11 @@ func (in *KeycloakClientSpec) DeepCopyInto(out *KeycloakClientSpec) {
 	if in.LoginTheme != nil {
 		in, out := &in.LoginTheme, &out.LoginTheme
 		*out = new(string)
+		**out = **in
+	}
+	if in.AccessTokenLifespan != nil {
+		in, out := &in.AccessTokenLifespan, &out.AccessTokenLifespan
+		*out = new(v1.Duration)
 		**out = **in
 	}
 	if in.Realm != nil {

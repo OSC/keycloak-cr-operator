@@ -88,6 +88,8 @@ func KeycloakClientSpec() {
 				g.Expect(*client.ClientID).To(Equal("kubernetes-default-keycloakclient-test"))
 				g.Expect(*client.RedirectURIs).To(ConsistOf("https://example.com/*", "https://example.test.com/*"))
 				g.Expect(*client.DefaultClientScopes).To(ConsistOf("web-origins", "profile", "email"))
+				g.Expect(*client.Attributes).To(HaveKeyWithValue("access.token.lifespan", "86400"))
+				g.Expect(*client.Attributes).To(HaveKeyWithValue("client.session.idle.timeout", "1800"))
 				client = getKeycloakClient("kubernetes-keycloakclient-sample", "master")
 				g.Expect(client).To(Not(BeNil()), "expected client found")
 				g.Expect(*client.ClientID).To(Equal("kubernetes-keycloakclient-sample"))

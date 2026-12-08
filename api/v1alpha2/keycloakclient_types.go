@@ -42,8 +42,11 @@ type KeycloakClientSpec struct {
 	// +optional
 	AdminURL *string `json:"adminUrl,omitempty"`
 
-	// Do not implement attributes, instead populate as needed
-	// Attributes map[string]string `json:"attributes,omitempty"`
+	// Attributes are arbitrary key-value pairs passed directly to Keycloak's client attributes.
+	// +optional
+	// +kubebuilder:validation:XValidation:rule="!('access.token.lifespan' in self)",message="use spec.accessTokenLifespan instead of attributes['access.token.lifespan']"
+	// +kubebuilder:validation:XValidation:rule="!('login_theme' in self)",message="use spec.loginTheme instead of attributes['login_theme']"
+	Attributes *map[string]string `json:"attributes,omitempty"`
 
 	// AuthenticationFlowBindingOverrides is the map of authentication flow binding overrides
 	// TODO: Implement if needed
@@ -196,6 +199,13 @@ type KeycloakClientSpec struct {
 	// +optional
 	LoginTheme *string `json:"loginTheme,omitempty"`
 
+	// Access token lifespan
+	// +optional
+	// +kubebuilder:validation:Type=string
+	// +kubebuilder:validation:Format=duration
+	// +kubebuilder:validation:XValidation:rule="self >= duration('5m')",message="must be at least 5m"
+	AccessTokenLifespan *metav1.Duration `json:"accessTokenLifespan,omitempty"`
+
 	// END ATTRIBUTES
 
 	// The Realm for the Keycloak Client
@@ -327,9 +337,7 @@ func init() {
 	})
 }
 
-func (k *KeycloakClient) GetClient(config *models.KeycloakConfig) (*gocloak.Client, error) {
-	client := &gocloak.Client{}
-
+func (k *KeycloakClient) GetClient(config *models.KeycloakConfig, client *gocloak.Client) (*gocloak.Client, error) {
 	if config.ClientIDRequired != nil && (k.Spec.ClientID == nil || *k.Spec.ClientID == "") {
 		requiredClientID, err := RequiredClientID(config, k)
 		if err != nil {
@@ -349,8 +357,18 @@ func (k *KeycloakClient) GetClient(config *models.KeycloakConfig) (*gocloak.Clie
 	}
 
 	attributes := make(map[string]string)
+	if client.Attributes != nil {
+		attributes = *client.Attributes
+	}
+	if k.Spec.Attributes != nil {
+		maps.Copy(attributes, *k.Spec.Attributes)
+	}
 	if k.Spec.LoginTheme != nil && *k.Spec.LoginTheme != "" {
 		attributes["login_theme"] = *k.Spec.LoginTheme
+	}
+	if k.Spec.AccessTokenLifespan != nil && k.Spec.AccessTokenLifespan.Duration > 0 {
+		seconds := int64(k.Spec.AccessTokenLifespan.Seconds())
+		attributes["access.token.lifespan"] = strconv.FormatInt(seconds, 10)
 	}
 	if len(attributes) > 0 {
 		client.Attributes = &attributes

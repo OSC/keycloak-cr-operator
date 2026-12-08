@@ -60,6 +60,9 @@ func customFuzzerFuncs(codecs runtimeserializer.CodecFactory) []any {
 			c.FillNoCustom(obj) // Fill standard fields first
 
 			// Avoid "&nil" and "nil" differences for slice fields
+			if obj.Spec.Attributes != nil && *obj.Spec.Attributes == nil {
+				obj.Spec.Attributes = nil
+			}
 			if obj.Spec.DefaultClientScopes != nil && *obj.Spec.DefaultClientScopes == nil {
 				obj.Spec.DefaultClientScopes = nil
 			}

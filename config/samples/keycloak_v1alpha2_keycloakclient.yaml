@@ -16,6 +16,9 @@ spec:
   redirectUris:
     - https://example.com/*
     - https://example.test.com/*
+  accessTokenLifespan: 24h
+  attributes:
+    client.session.idle.timeout: '1800'
   defaultClientScopes:
     - web-origins
     - profile

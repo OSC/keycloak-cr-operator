@@ -754,10 +754,26 @@ spec defines the desired state of KeycloakClient
         </tr>
     </thead>
     <tbody><tr>
+        <td><b>accessTokenLifespan</b></td>
+        <td>string</td>
+        <td>
+          Access token lifespan<br/>
+          <br/>
+            <i>Format</i>: duration<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>adminUrl</b></td>
         <td>string</td>
         <td>
           AdminURL is the URL for the admin console<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>attributes</b></td>
+        <td>map[string]string</td>
+        <td>
+          Attributes are arbitrary key-value pairs passed directly to Keycloak's client attributes.<br/>
         </td>
         <td>false</td>
       </tr><tr>
