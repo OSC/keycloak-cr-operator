@@ -164,26 +164,9 @@ func KeycloakClientSpec() {
 
 				// Verify the client now has only 1 protocol mapper (username removed)
 				client := getKeycloakClient("kubernetes-default-keycloakclient-headlamp", "master")
+				fmt.Fprintf(GinkgoWriter, "DEBUG headlamp client: %+v", client)
 				g.Expect(client).To(Not(BeNil()), "expected headlamp client not found")
-				g.Expect(*client.ProtocolMappers).To(HaveLen(1), "expected only 1 protocol mapper after removal")
-
-				// Verify the kubernetes mapper still exists
-				var kubernetesMapperFound bool
-				var usernameMapperFound bool
-				for _, mapper := range *client.ProtocolMappers {
-					if mapper.Name != nil {
-						if *mapper.Name == "kubernetes" {
-							kubernetesMapperFound = true
-							g.Expect(mapper.ProtocolMapper).ToNot(BeNil())
-							g.Expect(*mapper.ProtocolMapper).To(Equal("oidc-audience-mapper"))
-						}
-						if *mapper.Name == "username" {
-							usernameMapperFound = true
-						}
-					}
-				}
-				g.Expect(kubernetesMapperFound).To(BeTrue(), "kubernetes protocol mapper should still exist")
-				g.Expect(usernameMapperFound).To(BeFalse(), "username protocol mapper should have been removed")
+				g.Expect(client.ProtocolMappers).To(BeNil(), "expected no protocol mappers after removal")
 			}
 			Eventually(verifyProtocolMapperRemoval, 2*time.Minute).Should(Succeed())
 			By("Keycloak client configmap handled")

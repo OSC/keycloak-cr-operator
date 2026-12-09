@@ -448,7 +448,7 @@ KEYCLOAK_NAMESPACE ?= keycloak
 ## Name of the Helm release
 KEYCLOAK_RELEASE ?= keycloak
 ## Keycloak chart version
-KEYCLOAK_VERSION ?= 21.2.0
+KEYCLOAK_VERSION ?= 25.2.0
 ## Keycloak admin username
 KEYCLOAK_ADMIN_USER ?= admin
 ## Keycloak admin password

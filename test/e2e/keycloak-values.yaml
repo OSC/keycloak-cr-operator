@@ -1,5 +1,12 @@
+global:
+  security:
+    allowInsecureImages: true
 image:
-  repository: bitnamilegacy/keycloak
+  # TODO: Update our fork to build the image
+  # docker build --push --platform linux/amd64 --platform linux/arm64 --label "org.opencontainers.image.source=https://github.com/OSC/bitnami-containers" -t ghcr.io/osc/bitnami-containers/keycloak:26.8.2-debian-12-r0 -f bitnami/keycloak/26/debian-12/Dockerfile bitnami/keycloak/26/debian-12
+  registry: ghcr.io
+  repository: osc/bitnami-containers/keycloak
+  tag: 26.8.2-debian-12-r0
 postgresql:
   image:
     repository: bitnamilegacy/postgresql

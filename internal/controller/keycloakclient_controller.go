@@ -422,7 +422,8 @@ func (r *KeycloakClientReconciler) syncClientProtocolMappers(ctx context.Context
 			}
 		}
 	}
-
+	log.V(1).Info("dumping protocol mapper states", "specMapperNames", specMapperNames,
+		"ProtocolMappers", *existingClient.ProtocolMappers)
 	// Find and remove mappers that exist in Keycloak but not in spec
 	Token.lock.RLock()
 	defer Token.lock.RUnlock()
