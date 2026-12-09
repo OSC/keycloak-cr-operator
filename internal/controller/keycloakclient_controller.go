@@ -19,6 +19,7 @@ package controller
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -53,6 +54,7 @@ type GoCloakServer interface {
 	CreateClient(ctx context.Context, token, realm string, client gocloak.Client) (string, error)
 	UpdateClient(ctx context.Context, token, realm string, client gocloak.Client) error
 	DeleteClient(ctx context.Context, token, realm, idOfClient string) error
+	DeleteClientProtocolMapper(ctx context.Context, token, realm, idOfClient, idOfMapper string) error
 }
 
 const (
@@ -321,6 +323,13 @@ func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, key
 		log.Info("Successfully created Keycloak client", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 	} else {
 		log.Info("Keycloak client already exists, updating", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
+
+		// Sync protocol mappers: remove any that exist in Keycloak but not in Spec
+		if err := r.syncClientProtocolMappers(ctx, keycloakClient, client, gocloakClient); err != nil {
+			log.Error(err, "Failed to sync protocol mappers", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
+			return err
+		}
+
 		gocloakClient.ID = client.ID
 		err = r.Server.UpdateClient(ctx, Token.AccessToken, *keycloakClient.Spec.Realm, *gocloakClient)
 		if err != nil {
@@ -396,6 +405,59 @@ func (r *KeycloakClientReconciler) deleteKeycloakClient(ctx context.Context, key
 		return err
 	}
 	log.Info("Successfully deleted Keycloak client", "id", *gocloakClient.ID, "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
+	return nil
+}
+
+// syncClientProtocolMappers removes protocol mappers that exist in Keycloak but not in Spec
+// Protocol mappers are matched by name
+func (r *KeycloakClientReconciler) syncClientProtocolMappers(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, existingClient, targetClient *gocloak.Client) error {
+	log := logf.FromContext(ctx)
+
+	if existingClient.ProtocolMappers == nil {
+		log.V(1).Info("No existing protocol mappers to sync")
+		return nil
+	}
+
+	// Build a set of mapper names from the spec/target
+	specMapperNames := []string{}
+	if targetClient.ProtocolMappers != nil {
+		for _, mapper := range *targetClient.ProtocolMappers {
+			if mapper.Name != nil {
+				specMapperNames = append(specMapperNames, *mapper.Name)
+			}
+		}
+	}
+
+	// Find and remove mappers that exist in Keycloak but not in spec
+	Token.lock.RLock()
+	defer Token.lock.RUnlock()
+
+	for _, existingMapper := range *existingClient.ProtocolMappers {
+		if existingMapper.Name == nil {
+			continue
+		}
+		mapperName := *existingMapper.Name
+
+		// If this mapper name is not in the spec, delete it
+		if !slices.Contains(specMapperNames, mapperName) {
+			if existingMapper.ID == nil {
+				log.V(1).Info("Skipping mapper removal - no ID", "name", mapperName)
+				continue
+			}
+			mapperID := *existingMapper.ID
+
+			log.Info("Removing protocol mapper not in spec", "name", mapperName, "id", mapperID,
+				"clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
+
+			err := r.Server.DeleteClientProtocolMapper(ctx, Token.AccessToken, *keycloakClient.Spec.Realm, *existingClient.ID, mapperID)
+			if err != nil {
+				log.Error(err, "Failed to delete protocol mapper", "name", mapperName, "id", mapperID)
+				return err
+			}
+			log.Info("Successfully deleted protocol mapper", "name", mapperName, "id", mapperID)
+		}
+	}
+
 	return nil
 }
 

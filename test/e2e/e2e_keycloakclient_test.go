@@ -147,6 +147,45 @@ func KeycloakClientSpec() {
 
 			}
 			Eventually(verifyClientSecrets, 2*time.Minute).Should(Succeed())
+			By("Protocol mappers synced - removing username mapper")
+			verifyProtocolMapperRemoval := func(g Gomega) {
+				// Apply the updated headlamp manifest which removes the username mapper
+				cmd := exec.Command("kubectl", "apply",
+					"-f", keycloakClientManifestHeadlampUpdated)
+				output, err := utils.Run(cmd)
+				g.Expect(err).NotTo(HaveOccurred(), fmt.Sprintf("Apply updated headlamp manifest failed: %s", output))
+				g.Expect(output).To(Or(ContainSubstring("configured"), ContainSubstring("created")))
+
+				waitCmd := exec.Command("kubectl", "wait", "--for=condition=Available",
+					"keycloakclient", "keycloakclient-headlamp", "--timeout=20s")
+				waitOut, waitErr := utils.Run(waitCmd)
+				g.Expect(waitOut).To(ContainSubstring("condition met"))
+				g.Expect(waitErr).NotTo(HaveOccurred())
+
+				// Verify the client now has only 1 protocol mapper (username removed)
+				client := getKeycloakClient("kubernetes-default-keycloakclient-headlamp", "master")
+				g.Expect(client).To(Not(BeNil()), "expected headlamp client not found")
+				g.Expect(*client.ProtocolMappers).To(HaveLen(1), "expected only 1 protocol mapper after removal")
+
+				// Verify the kubernetes mapper still exists
+				var kubernetesMapperFound bool
+				var usernameMapperFound bool
+				for _, mapper := range *client.ProtocolMappers {
+					if mapper.Name != nil {
+						if *mapper.Name == "kubernetes" {
+							kubernetesMapperFound = true
+							g.Expect(mapper.ProtocolMapper).ToNot(BeNil())
+							g.Expect(*mapper.ProtocolMapper).To(Equal("oidc-audience-mapper"))
+						}
+						if *mapper.Name == "username" {
+							usernameMapperFound = true
+						}
+					}
+				}
+				g.Expect(kubernetesMapperFound).To(BeTrue(), "kubernetes protocol mapper should still exist")
+				g.Expect(usernameMapperFound).To(BeFalse(), "username protocol mapper should have been removed")
+			}
+			Eventually(verifyProtocolMapperRemoval, 2*time.Minute).Should(Succeed())
 			By("Keycloak client configmap handled")
 			verifyClientConfigMap := func(g Gomega) {
 				issuerUrl, err := getConfigMap("keycloak-config", "ISSUER_URL")
