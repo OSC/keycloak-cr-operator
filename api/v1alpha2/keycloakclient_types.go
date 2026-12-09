@@ -337,7 +337,9 @@ func init() {
 	})
 }
 
-func (k *KeycloakClient) GetClient(config *models.KeycloakConfig, client *gocloak.Client) (*gocloak.Client, error) {
+func (k *KeycloakClient) GetClient(config *models.KeycloakConfig, existingClient *gocloak.Client) (*gocloak.Client, error) {
+	client := gocloak.Client{}
+
 	if config.ClientIDRequired != nil && (k.Spec.ClientID == nil || *k.Spec.ClientID == "") {
 		requiredClientID, err := RequiredClientID(config, k)
 		if err != nil {
@@ -357,8 +359,8 @@ func (k *KeycloakClient) GetClient(config *models.KeycloakConfig, client *gocloa
 	}
 
 	attributes := make(map[string]string)
-	if client.Attributes != nil {
-		attributes = *client.Attributes
+	if existingClient != nil && existingClient.Attributes != nil {
+		attributes = *existingClient.Attributes
 	}
 	if k.Spec.Attributes != nil {
 		maps.Copy(attributes, *k.Spec.Attributes)
@@ -409,7 +411,7 @@ func (k *KeycloakClient) GetClient(config *models.KeycloakConfig, client *gocloa
 	}
 	client.ProtocolMappers = &protocolMappers
 
-	return client, nil
+	return &client, nil
 }
 
 func (k *KeycloakClient) GetClientProtocolMappers() ([]gocloak.ProtocolMapperRepresentation, error) {
