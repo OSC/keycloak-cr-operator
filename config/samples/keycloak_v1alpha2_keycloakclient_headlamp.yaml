@@ -28,3 +28,8 @@ spec:
     - name: kubernetes
       type: oidc-audience-mapper
       includedClientAudience: kubernetes
+
+    - name: username
+      type: oidc-usermodel-attribute-mapper
+      userAttribute: username
+      claimName: username

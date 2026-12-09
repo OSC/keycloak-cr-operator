@@ -40,10 +40,23 @@ type KeycloakClientProtocolMapper struct {
 	// +kubebuilder:default=true
 	// +optional
 	AccessTokenClaim *bool `json:"accessTokenClaim,omitempty"`
+	// Is this userinfo claim token, default true with type=oidc-usermodel-attribute-mapper
+	// +optional
+	UserinfoTokenClaim *bool `json:"userinfoTokenClaim,omitempty"`
 	// Included client audience
 	// Required for type=oidc-audience-mapper
 	// +optional
 	IncludedClientAudience *string `json:"includedClientAudience,omitempty"`
+	// User attribute for type=oidc-usermodel-attribute-mapper
+	// +optional
+	UserAttribute *string `json:"userAttribute,omitempty"`
+	// Claim name for type=oidc-usermodel-attribute-mapper
+	// +optional
+	ClaimName *string `json:"claimName,omitempty"`
+	// jsonType.label
+	// +kubebuilder:default="String"
+	// +optional
+	JsonTypeLabel *string `json:"jsonTypeLabel,omitempty"`
 	// Consent required
 	// +kubebuilder:default=false
 	// +optional

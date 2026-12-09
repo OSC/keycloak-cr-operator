@@ -317,12 +317,16 @@ The KeycloakClient operator now supports configuring protocol mappers for Keyclo
 ### Configuration
 Protocol mappers can be configured in the `protocolMappers` field of the KeycloakClient spec. Each protocol mapper is defined with the following properties:
 
-- `name` (string, optional): Name of the protocol mapper
+- `name` (string, required): Name of the protocol mapper
 - `protocol` (string, optional): The protocol mapper protocol (defaults to "openid-connect")
 - `type` (string, required): The protocol mapper type
 - `idTokenClaim` (boolean, optional): Is this ID claim token (defaults to true)
 - `accessTokenClaim` (boolean, optional): Is this access claim token (defaults to true)
-- `includedClientAudience` (string, optional): Included client audience (required for type=oidc-audience-mapper)
+- `userinfoTokenClaim` (boolean, optional): Is this userinfo claim token (defaults to true when type is `oidc-usermodel-attribute-mapper`)
+- `includedClientAudience` (string, optional): Included client audience (required for type=`oidc-audience-mapper`)
+- `userAttribute` (string, optional): User attribute to map (required for type=`oidc-usermodel-attribute-mapper`)
+- `claimName` (string, optional): Name of the claim in the token (required for type=`oidc-usermodel-attribute-mapper`)
+- `jsonTypeLabel` (string, optional): JSON type label (defaults to "String")
 - `consentRequired` (boolean, optional): Consent required (defaults to false)
 - `config` (map[string]string, optional): Additional configuration properties
 
@@ -345,6 +349,19 @@ spec:
         claim.name: "email"
         json.type.label: "String"
         always.include.in.token: "true"
+
+    - name: "username mapper"
+      type: "oidc-usermodel-attribute-mapper"
+      # Required for oidc-usermodel-attribute-mapper
+      userAttribute: "username"
+      claimName: "username"
+      # userinfoTokenClaim defaults to true for this type
+      userinfoTokenClaim: true
+
+    - name: "audience mapper"
+      type: "oidc-audience-mapper"
+      # Required for oidc-audience-mapper
+      includedClientAudience: "my-other-client"
 ```
 
 ## OAuth2 Proxy Integration

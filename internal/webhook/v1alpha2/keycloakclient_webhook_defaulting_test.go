@@ -557,5 +557,85 @@ func WebhookDefaulting() {
 			By("Checking that nil array is preserved")
 			Expect(obj.Spec.ProtocolMappers).To(BeNil())
 		})
+
+		It("Should set UserinfoTokenClaim=true for oidc-usermodel-attribute-mapper when not set", func() {
+			By("Setting up client with oidc-usermodel-attribute-mapper")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+
+			// Create a protocol mapper with oidc-usermodel-attribute-mapper type
+			protocolMapper := keycloakcommon.KeycloakClientProtocolMapper{
+				Name: new("test-mapper"),
+				Type: new("oidc-usermodel-attribute-mapper"),
+				// Leave UserinfoTokenClaim as nil
+			}
+
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{&protocolMapper}
+
+			By("Calling the Default method to apply defaults")
+			err := defaulter.Default(ctx, obj)
+			Expect(err).ToNot(HaveOccurred())
+
+			By("Checking that UserinfoTokenClaim is set to true")
+			Expect(obj.Spec.ProtocolMappers).NotTo(BeNil())
+			Expect(obj.Spec.ProtocolMappers).To(HaveLen(1))
+
+			mapper := (obj.Spec.ProtocolMappers)[0]
+			Expect(mapper.UserinfoTokenClaim).NotTo(BeNil())
+			Expect(*mapper.UserinfoTokenClaim).To(BeTrue())
+		})
+
+		It("Should not override existing UserinfoTokenClaim for oidc-usermodel-attribute-mapper", func() {
+			By("Setting up client with oidc-usermodel-attribute-mapper with existing UserinfoTokenClaim")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+
+			// Create a protocol mapper with existing UserinfoTokenClaim
+			protocolMapper := keycloakcommon.KeycloakClientProtocolMapper{
+				Name:               new("test-mapper"),
+				Type:               new("oidc-usermodel-attribute-mapper"),
+				UserinfoTokenClaim: new(false),
+			}
+
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{&protocolMapper}
+
+			By("Calling the Default method to apply defaults")
+			err := defaulter.Default(ctx, obj)
+			Expect(err).ToNot(HaveOccurred())
+
+			By("Checking that existing UserinfoTokenClaim is preserved")
+			Expect(obj.Spec.ProtocolMappers).NotTo(BeNil())
+			Expect(obj.Spec.ProtocolMappers).To(HaveLen(1))
+
+			mapper := (obj.Spec.ProtocolMappers)[0]
+			Expect(mapper.UserinfoTokenClaim).NotTo(BeNil())
+			Expect(*mapper.UserinfoTokenClaim).To(BeFalse()) // Should preserve existing value
+		})
+
+		It("Should not set UserinfoTokenClaim for non-oidc-usermodel-attribute-mapper types", func() {
+			By("Setting up client with different mapper type")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+
+			// Create a protocol mapper with different type
+			protocolMapper := keycloakcommon.KeycloakClientProtocolMapper{
+				Name: new("test-mapper"),
+				Type: new("oidc-hardcoded-claim-mapper"),
+				// Leave UserinfoTokenClaim as nil
+			}
+
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{&protocolMapper}
+
+			By("Calling the Default method to apply defaults")
+			err := defaulter.Default(ctx, obj)
+			Expect(err).ToNot(HaveOccurred())
+
+			By("Checking that UserinfoTokenClaim remains nil for non-matching type")
+			Expect(obj.Spec.ProtocolMappers).NotTo(BeNil())
+			Expect(obj.Spec.ProtocolMappers).To(HaveLen(1))
+
+			mapper := (obj.Spec.ProtocolMappers)[0]
+			Expect(mapper.UserinfoTokenClaim).To(BeNil())
+		})
 	})
 }

@@ -416,7 +416,7 @@ func (k *KeycloakClient) GetClientProtocolMappers() ([]gocloak.ProtocolMapperRep
 	var mappers []gocloak.ProtocolMapperRepresentation
 
 	if k.Spec.ProtocolMappers == nil {
-		return nil, nil
+		return mappers, nil
 	}
 
 	for _, m := range k.Spec.ProtocolMappers {
@@ -433,8 +433,20 @@ func (k *KeycloakClient) GetClientProtocolMappers() ([]gocloak.ProtocolMapperRep
 		if m.AccessTokenClaim != nil {
 			config["access.token.claim"] = strconv.FormatBool(*m.AccessTokenClaim)
 		}
+		if m.UserinfoTokenClaim != nil {
+			config["user.attribute"] = strconv.FormatBool(*m.UserinfoTokenClaim)
+		}
 		if m.IncludedClientAudience != nil {
 			config["included.client.audience"] = *m.IncludedClientAudience
+		}
+		if m.UserAttribute != nil {
+			config["user.attribute"] = *m.UserAttribute
+		}
+		if m.ClaimName != nil {
+			config["claim.name"] = *m.ClaimName
+		}
+		if m.JsonTypeLabel != nil {
+			config["jsonType.label"] = *m.JsonTypeLabel
 		}
 		if m.Config != nil {
 			maps.Copy(config, *m.Config)

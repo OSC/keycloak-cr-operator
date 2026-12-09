@@ -200,6 +200,9 @@ spec:
                       default: true
                       description: Is this access claim token
                       type: boolean
+                    claimName:
+                      description: Claim name for type=oidc-usermodel-attribute-mapper
+                      type: string
                     config:
                       additionalProperties:
                         type: string
@@ -218,6 +221,10 @@ spec:
                         Included client audience
                         Required for type=oidc-audience-mapper
                       type: string
+                    jsonTypeLabel:
+                      default: String
+                      description: jsonType.label
+                      type: string
                     name:
                       description: Name of the protocol mapper
                       type: string
@@ -228,6 +235,13 @@ spec:
                     type:
                       description: The protocol mapper type
                       type: string
+                    userAttribute:
+                      description: User attribute for type=oidc-usermodel-attribute-mapper
+                      type: string
+                    userinfoTokenClaim:
+                      description: Is this userinfo claim token, default true with
+                        type=oidc-usermodel-attribute-mapper
+                      type: boolean
                   required:
                   - name
                   - type
@@ -545,6 +559,9 @@ spec:
                       default: true
                       description: Is this access claim token
                       type: boolean
+                    claimName:
+                      description: Claim name for type=oidc-usermodel-attribute-mapper
+                      type: string
                     config:
                       additionalProperties:
                         type: string
@@ -563,6 +580,10 @@ spec:
                         Included client audience
                         Required for type=oidc-audience-mapper
                       type: string
+                    jsonTypeLabel:
+                      default: String
+                      description: jsonType.label
+                      type: string
                     name:
                       description: Name of the protocol mapper
                       type: string
@@ -573,6 +594,13 @@ spec:
                     type:
                       description: The protocol mapper type
                       type: string
+                    userAttribute:
+                      description: User attribute for type=oidc-usermodel-attribute-mapper
+                      type: string
+                    userinfoTokenClaim:
+                      description: Is this userinfo claim token, default true with
+                        type=oidc-usermodel-attribute-mapper
+                      type: boolean
                   required:
                   - name
                   - type
