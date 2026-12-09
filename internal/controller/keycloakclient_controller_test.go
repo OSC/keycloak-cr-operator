@@ -91,6 +91,11 @@ func (m *MockGoCloak) DeleteClient(ctx context.Context, token, realm, idOfClient
 	return args.Error(0)
 }
 
+func (m *MockGoCloak) DeleteClientProtocolMapper(ctx context.Context, token, realm, idOfClient, idOfMapper string) error {
+	args := m.Called(ctx, token, realm, idOfClient, idOfMapper)
+	return args.Error(0)
+}
+
 var _ = Describe("KeycloakClient Controller", func() {
 	Context("When reconciling a resource", func() {
 		const resourceName = "test-resource"

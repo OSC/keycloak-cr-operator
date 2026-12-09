@@ -49,6 +49,7 @@ const keycloakClientManifest = "config/samples/keycloak_v1alpha2_keycloakclient.
 const keycloakClientManifestWithSecret = "config/samples/keycloak_v1alpha2_keycloakclient_with_secret.yaml"
 const keycloakClientManifestPublic = "config/samples/keycloak_v1alpha2_keycloakclient_public.yaml"
 const keycloakClientManifestHeadlamp = "config/samples/keycloak_v1alpha2_keycloakclient_headlamp.yaml"
+const keycloakClientManifestHeadlampUpdated = "config/samples/keycloak_v1alpha2_keycloakclient_headlamp_updated.yaml"
 
 const keycloakClientManifestUpgradeFrom = "config/samples/keycloak_v1alpha1_keycloakclient_upgrade.yaml"
 const keycloakClientManifestUpgradeTo = "config/samples/keycloak_v1alpha2_keycloakclient_upgrade.yaml"
