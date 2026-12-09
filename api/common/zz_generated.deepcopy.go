@@ -36,8 +36,28 @@ func (in *KeycloakClientProtocolMapper) DeepCopyInto(out *KeycloakClientProtocol
 		*out = new(bool)
 		**out = **in
 	}
+	if in.UserinfoTokenClaim != nil {
+		in, out := &in.UserinfoTokenClaim, &out.UserinfoTokenClaim
+		*out = new(bool)
+		**out = **in
+	}
 	if in.IncludedClientAudience != nil {
 		in, out := &in.IncludedClientAudience, &out.IncludedClientAudience
+		*out = new(string)
+		**out = **in
+	}
+	if in.UserAttribute != nil {
+		in, out := &in.UserAttribute, &out.UserAttribute
+		*out = new(string)
+		**out = **in
+	}
+	if in.ClaimName != nil {
+		in, out := &in.ClaimName, &out.ClaimName
+		*out = new(string)
+		**out = **in
+	}
+	if in.JsonTypeLabel != nil {
+		in, out := &in.JsonTypeLabel, &out.JsonTypeLabel
 		*out = new(string)
 		**out = **in
 	}

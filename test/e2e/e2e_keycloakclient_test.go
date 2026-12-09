@@ -97,7 +97,20 @@ func KeycloakClientSpec() {
 				g.Expect(*client.RedirectURIs).To(ConsistOf("https://example.com/*", "https://example.test.com/*"))
 				g.Expect(*client.DefaultClientScopes).To(ConsistOf("web-origins", "profile", "email"))
 				client = getKeycloakClient("kubernetes-default-keycloakclient-headlamp", "master")
-				g.Expect(*client.ProtocolMappers).To(HaveLen(1))
+				g.Expect(*client.ProtocolMappers).To(HaveLen(2))
+				// Verify the username protocol mapper exists
+				var usernameMapperFound bool
+				for _, mapper := range *client.ProtocolMappers {
+					if mapper.Name != nil && *mapper.Name == "username" {
+						usernameMapperFound = true
+						g.Expect(mapper.ProtocolMapper).ToNot(BeNil())
+						g.Expect(*mapper.ProtocolMapper).To(Equal("oidc-usermodel-attribute-mapper"))
+						g.Expect(mapper.Config).ToNot(BeNil())
+						g.Expect(*mapper.Config).To(HaveKeyWithValue("user.attribute", "username"))
+						g.Expect(*mapper.Config).To(HaveKeyWithValue("claim.name", "username"))
+					}
+				}
+				g.Expect(usernameMapperFound).To(BeTrue(), "username protocol mapper not found")
 			}
 			Eventually(verifyClientExists, 2*time.Minute).Should(Succeed())
 			By("Keycloak client secrets handled")

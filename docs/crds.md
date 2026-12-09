@@ -511,6 +511,13 @@ The ConfigMap configuration
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>claimName</b></td>
+        <td>string</td>
+        <td>
+          Claim name for type=oidc-usermodel-attribute-mapper<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>config</b></td>
         <td>map[string]string</td>
         <td>
@@ -544,12 +551,35 @@ Required for type=oidc-audience-mapper<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>jsonTypeLabel</b></td>
+        <td>string</td>
+        <td>
+          jsonType.label<br/>
+          <br/>
+            <i>Default</i>: String<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
           The protocol mapper protocol<br/>
           <br/>
             <i>Default</i>: openid-connect<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>userAttribute</b></td>
+        <td>string</td>
+        <td>
+          User attribute for type=oidc-usermodel-attribute-mapper<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>userinfoTokenClaim</b></td>
+        <td>boolean</td>
+        <td>
+          Is this userinfo claim token, default true with type=oidc-usermodel-attribute-mapper<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -1163,6 +1193,13 @@ defaults to "provider-url" or "PROVIDER_URL" based on envVarKeys<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>claimName</b></td>
+        <td>string</td>
+        <td>
+          Claim name for type=oidc-usermodel-attribute-mapper<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>config</b></td>
         <td>map[string]string</td>
         <td>
@@ -1196,12 +1233,35 @@ Required for type=oidc-audience-mapper<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>jsonTypeLabel</b></td>
+        <td>string</td>
+        <td>
+          jsonType.label<br/>
+          <br/>
+            <i>Default</i>: String<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>protocol</b></td>
         <td>string</td>
         <td>
           The protocol mapper protocol<br/>
           <br/>
             <i>Default</i>: openid-connect<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>userAttribute</b></td>
+        <td>string</td>
+        <td>
+          User attribute for type=oidc-usermodel-attribute-mapper<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
+        <td><b>userinfoTokenClaim</b></td>
+        <td>boolean</td>
+        <td>
+          Is this userinfo claim token, default true with type=oidc-usermodel-attribute-mapper<br/>
         </td>
         <td>false</td>
       </tr></tbody>

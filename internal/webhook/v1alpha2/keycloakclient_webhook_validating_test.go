@@ -682,5 +682,115 @@ func WebhookValidating() {
 			Expect(err).To(HaveOccurred())
 			Expect(err.Error()).To(ContainSubstring("name must be set"))
 		})
+
+		It("Should deny creation if ProtocolMappers has oidc-usermodel-attribute-mapper with missing userAttribute", func() {
+			By("Setting up a client with ProtocolMappers that has oidc-usermodel-attribute-mapper missing userAttribute")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+			obj.Spec.ConfigMap = defaultConfigMap
+			obj.Spec.Secret = defaultSecret
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{
+				{
+					Name:     new("usermodel-mapper"),
+					Type:     new("oidc-usermodel-attribute-mapper"),
+					Protocol: new("openid-connect"),
+					// Missing userAttribute
+				},
+			}
+
+			By("Validating creation should fail")
+			warnings, err := validator.ValidateCreate(ctx, obj)
+			Expect(warnings).To(BeNil())
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("userAttribute must be set when type is oidc-usermodel-attribute-mapper"))
+		})
+
+		It("Should deny creation if ProtocolMappers has oidc-usermodel-attribute-mapper with empty userAttribute", func() {
+			By("Setting up a client with ProtocolMappers that has oidc-usermodel-attribute-mapper with empty userAttribute")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+			obj.Spec.ConfigMap = defaultConfigMap
+			obj.Spec.Secret = defaultSecret
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{
+				{
+					Name:          new("usermodel-mapper"),
+					Type:          new("oidc-usermodel-attribute-mapper"),
+					Protocol:      new("openid-connect"),
+					UserAttribute: new(""), // Empty userAttribute
+				},
+			}
+
+			By("Validating creation should fail")
+			warnings, err := validator.ValidateCreate(ctx, obj)
+			Expect(warnings).To(BeNil())
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("userAttribute must be set when type is oidc-usermodel-attribute-mapper"))
+		})
+
+		It("Should deny creation if ProtocolMappers has oidc-usermodel-attribute-mapper with missing claimName", func() {
+			By("Setting up a client with ProtocolMappers that has oidc-usermodel-attribute-mapper missing claimName")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+			obj.Spec.ConfigMap = defaultConfigMap
+			obj.Spec.Secret = defaultSecret
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{
+				{
+					Name:     new("usermodel-mapper"),
+					Type:     new("oidc-usermodel-attribute-mapper"),
+					Protocol: new("openid-connect"),
+					// Missing claimName
+				},
+			}
+
+			By("Validating creation should fail")
+			warnings, err := validator.ValidateCreate(ctx, obj)
+			Expect(warnings).To(BeNil())
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("claimName must be set when type is oidc-usermodel-attribute-mapper"))
+		})
+
+		It("Should deny creation if ProtocolMappers has oidc-usermodel-attribute-mapper with empty claimName", func() {
+			By("Setting up a client with ProtocolMappers that has oidc-usermodel-attribute-mapper with empty claimName")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+			obj.Spec.ConfigMap = defaultConfigMap
+			obj.Spec.Secret = defaultSecret
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{
+				{
+					Name:      new("usermodel-mapper"),
+					Type:      new("oidc-usermodel-attribute-mapper"),
+					Protocol:  new("openid-connect"),
+					ClaimName: new(""), // Empty claimName
+				},
+			}
+
+			By("Validating creation should fail")
+			warnings, err := validator.ValidateCreate(ctx, obj)
+			Expect(warnings).To(BeNil())
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("claimName must be set when type is oidc-usermodel-attribute-mapper"))
+		})
+
+		It("Should allow creation if ProtocolMappers has oidc-usermodel-attribute-mapper with valid userAttribute and claimName", func() {
+			By("Setting up a client with ProtocolMappers that has oidc-usermodel-attribute-mapper with valid fields")
+			obj.Spec.ClientID = &clientIDWithPrefix
+			obj.Spec.Realm = &testRealm
+			obj.Spec.ConfigMap = defaultConfigMap
+			obj.Spec.Secret = defaultSecret
+			obj.Spec.ProtocolMappers = []*keycloakcommon.KeycloakClientProtocolMapper{
+				{
+					Name:          new("usermodel-mapper"),
+					Type:          new("oidc-usermodel-attribute-mapper"),
+					Protocol:      new("openid-connect"),
+					UserAttribute: new("email"),
+					ClaimName:     new("email"),
+				},
+			}
+
+			By("Validating creation should succeed")
+			warnings, err := validator.ValidateCreate(ctx, obj)
+			Expect(warnings).To(BeNil())
+			Expect(err).ToNot(HaveOccurred())
+		})
 	})
 }

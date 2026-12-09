@@ -121,6 +121,13 @@ func (d *KeycloakClientDefaulter) Default(_ context.Context, obj *keycloakv1alph
 				consentRequired := false
 				mapper.ConsentRequired = &consentRequired
 			}
+
+			// UserinfoTokenClaim defaults to true when type is oidc-usermodel-attribute-mapper
+			if mapper.Type != nil && *mapper.Type == "oidc-usermodel-attribute-mapper" {
+				if mapper.UserinfoTokenClaim == nil {
+					mapper.UserinfoTokenClaim = new(true)
+				}
+			}
 		}
 	}
 
@@ -351,6 +358,16 @@ func (v *KeycloakClientValidator) validateProtocolMappers(obj *keycloakv1alpha2.
 			if mapper.Type != nil && *mapper.Type == "oidc-audience-mapper" {
 				if mapper.IncludedClientAudience == nil || *mapper.IncludedClientAudience == "" {
 					allErrs = append(allErrs, field.Required(path.Child("includedClientAudience"), "includedClientAudience must be set when type is oidc-audience-mapper"))
+				}
+			}
+
+			// If type is oidc-usermodel-attribute-mapper, UserAttribute and ClaimName are required
+			if mapper.Type != nil && *mapper.Type == "oidc-usermodel-attribute-mapper" {
+				if mapper.UserAttribute == nil || *mapper.UserAttribute == "" {
+					allErrs = append(allErrs, field.Required(path.Child("userAttribute"), "userAttribute must be set when type is oidc-usermodel-attribute-mapper"))
+				}
+				if mapper.ClaimName == nil || *mapper.ClaimName == "" {
+					allErrs = append(allErrs, field.Required(path.Child("claimName"), "claimName must be set when type is oidc-usermodel-attribute-mapper"))
 				}
 			}
 		}
