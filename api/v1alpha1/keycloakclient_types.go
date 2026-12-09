@@ -355,7 +355,7 @@ func (k *KeycloakClient) GetClient(config *models.KeycloakConfig) (*gocloak.Clie
 }
 
 func (k *KeycloakClient) GetClientProtocolMappers() ([]gocloak.ProtocolMapperRepresentation, error) {
-	var mappers []gocloak.ProtocolMapperRepresentation
+	mappers := []gocloak.ProtocolMapperRepresentation{}
 
 	if k.Spec.ProtocolMappers == nil {
 		return mappers, nil

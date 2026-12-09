@@ -291,11 +291,6 @@ func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, key
 	if err != nil {
 		return err
 	}
-	var create bool
-	if client == nil {
-		client = &gocloak.Client{}
-		create = true
-	}
 	gocloakClient, err := keycloakClient.GetClient(r.Config, client)
 	if err != nil {
 		return err
@@ -304,7 +299,7 @@ func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, key
 		gocloakClient.Secret = &secret
 	}
 	var id string
-	if create {
+	if client == nil {
 		log.Info("Keycloak client not found, creating new one", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 		id, err = r.Server.CreateClient(ctx, Token.AccessToken, *keycloakClient.Spec.Realm, *gocloakClient)
 		if err != nil {
@@ -325,7 +320,7 @@ func (r *KeycloakClientReconciler) ensureKeycloakClient(ctx context.Context, key
 		log.Info("Keycloak client already exists, updating", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 
 		// Sync protocol mappers: remove any that exist in Keycloak but not in Spec
-		if err := r.syncClientProtocolMappers(ctx, keycloakClient, client, gocloakClient); err != nil {
+		if err := r.syncClientProtocolMappers(ctx, keycloakClient, client); err != nil {
 			log.Error(err, "Failed to sync protocol mappers", "clientID", *keycloakClient.Spec.ClientID, "realm", *keycloakClient.Spec.Realm)
 			return err
 		}
@@ -410,7 +405,7 @@ func (r *KeycloakClientReconciler) deleteKeycloakClient(ctx context.Context, key
 
 // syncClientProtocolMappers removes protocol mappers that exist in Keycloak but not in Spec
 // Protocol mappers are matched by name
-func (r *KeycloakClientReconciler) syncClientProtocolMappers(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, existingClient, targetClient *gocloak.Client) error {
+func (r *KeycloakClientReconciler) syncClientProtocolMappers(ctx context.Context, keycloakClient *keycloakv1alpha2.KeycloakClient, existingClient *gocloak.Client) error {
 	log := logf.FromContext(ctx)
 
 	if existingClient.ProtocolMappers == nil {
@@ -420,14 +415,15 @@ func (r *KeycloakClientReconciler) syncClientProtocolMappers(ctx context.Context
 
 	// Build a set of mapper names from the spec/target
 	specMapperNames := []string{}
-	if targetClient.ProtocolMappers != nil {
-		for _, mapper := range *targetClient.ProtocolMappers {
-			if mapper.Name != nil {
+	if keycloakClient.Spec.ProtocolMappers != nil {
+		for _, mapper := range keycloakClient.Spec.ProtocolMappers {
+			if mapper != nil && mapper.Name != nil {
 				specMapperNames = append(specMapperNames, *mapper.Name)
 			}
 		}
 	}
-
+	log.V(1).Info("dumping protocol mapper states", "specMapperNames", specMapperNames,
+		"ProtocolMappers", *existingClient.ProtocolMappers)
 	// Find and remove mappers that exist in Keycloak but not in spec
 	Token.lock.RLock()
 	defer Token.lock.RUnlock()
