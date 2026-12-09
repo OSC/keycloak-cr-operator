@@ -4,6 +4,24 @@ entries:
   - annotations:
       kubebuilder.io/generated-by: kubebuilder
     apiVersion: v2
+    appVersion: v0.1.7
+    created: "2026-12-09T22:31:14.433478466Z"
+    description: A Helm chart to distribute keycloak-cr-operator
+    digest: 311a937d3246b1238818a59b43b50e8d5e0bfdf687ed68a4d185af49683366e1
+    keywords:
+    - keycloak
+    - kubernetes
+    - operator
+    maintainers:
+    - name: treydock
+    name: keycloak-cr-operator
+    type: application
+    urls:
+    - https://OSC.github.io/keycloak-cr-operator/keycloak-cr-operator-v0.1.7.tgz
+    version: v0.1.7
+  - annotations:
+      kubebuilder.io/generated-by: kubebuilder
+    apiVersion: v2
     appVersion: v0.1.6
     created: "2026-12-09T18:57:35.75863614Z"
     description: A Helm chart to distribute keycloak-cr-operator
@@ -361,4 +379,4 @@ entries:
     urls:
     - https://OSC.github.io/keycloak-cr-operator/keycloak-cr-operator-v0.0.1.tgz
     version: v0.0.1
-generated: "2026-12-09T18:57:35.757720238Z"
+generated: "2026-12-09T22:31:14.432483259Z"
